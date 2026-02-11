@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+
+<!-- สำคัญมากสำหรับ iPhone -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>Baccarat DNA x9 PRO V10</title>
+
+<style>
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+body{
+ margin:0;
+ background:#020617;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ color:white;
+}
+.app{
+ width:100vw;
+ height:100vh;
+ margin:0 auto;
+ position:relative;
+ display:flex;
+ flex-direction:column;
+ max-width:1000px;
+}
+
+/* ===== EXPIRY BAR (เพิ่มใหม่ จุดเดียว) ===== */
+#expiryBar{
+ display:none;
+ width:100%;
+ text-align:center;
+ font-size:12px;
+ padding:6px 4px;
+ background:#020617;
+ color:#facc15;
+ border-bottom:1px solid #1f2937;
+}
+
+/* ===== LOGIN OVERLAY ===== */
+#loginOverlay{
+ position:absolute;
+ inset:0;
+ background:rgba(2,6,23,.97);
+ z-index:100000;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+.loginBox{
+ width:280px;
+ background:#0f172a;
+ padding:20px;
+ border-radius:10px;
+ text-align:center;
+}
+.loginBox h2{
+ margin:0 0 10px;
+}
+.loginBox input{
+ width:100%;
+ height:40px;
+ margin-bottom:10px;
+ background:#020617;
+ border:1px solid #334155;
+ color:white;
+ border-radius:6px;
+ padding:0 10px;
+}
+.loginBox button{
+ width:100%;
+ height:42px;
+ background:#2563eb;
+ border:none;
+ color:white;
+ font-weight:bold;
+ border-radius:6px;
+}
+
+/* ===== EXPIRE OVERLAY ===== */
+#expireOverlay{
+ position:absolute; inset:0;
+ background:rgba(2,6,23,.96);
+ display:none; z-index:99999;
+ align-items:center; justify-content:center;
+ flex-direction:column; text-align:center;
+}
+#expireOverlay h1{font-size:32px;color:#ef4444;margin:0}
+#expireOverlay p{margin-top:10px;font-size:16px;color:#cbd5f5}
+
+/* ===== TOP ===== */
+.top{
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ padding:8px;
+ gap:6px;
+}
+.betbar{
+ width:100%;
+ font-size:20px;
+ font-weight:800;
+ padding:10px;
+ text-align:center;
+ background:#0f172a;
+}
+.betbar.radarP{animation:radarP 1.2s infinite}
+.betbar.radarB{animation:radarB 1.2s infinite}
+@keyframes radarP{
+ 0%{box-shadow:0 0 0 rgba(59,130,246,.9)}
+ 70%{box-shadow:0 0 18px 8px rgba(59,130,246,.4)}
+ 100%{box-shadow:0 0 0 rgba(59,130,246,0)}
+}
+@keyframes radarB{
+ 0%{box-shadow:0 0 0 rgba(239,68,68,.9)}
+ 70%{box-shadow:0 0 18px 8px rgba(239,68,68,.4)}
+ 100%{box-shadow:0 0 0 rgba(239,68,68,0)}
+}
+
+.countbar{
+ width:100%;
+ text-align:center;
+ font-size:12px;
+ font-weight:bold;
+ color:#cbd5f5;
+}
+
+.btns{
+ width:100%;
+ display:flex;
+ gap:6px;
+}
+.btns button{
+ flex:1;
+ height:44px;
+ font-size:16px;
+ font-weight:bold;
+ background:#1e293b;
+ border:none;
+ color:white;
+ border-radius:6px;
+}
+
+/* ===== BODY ===== */
+.body{
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+}
+.left{
+ flex:1;
+ overflow-y:auto;
+ padding:8px;
+}
+.sys{
+ display:flex;
+ align-items:center;
+ height:30px;
+ margin-bottom:4px;
+ background:#0b1220;
+ font-size:13px;
+}
+.sys.radar{animation:radar 1s infinite}
+@keyframes radar{
+ 0%{box-shadow:0 0 0 rgba(34,211,238,.8)}
+ 70%{box-shadow:0 0 12px 6px rgba(34,211,238,.3)}
+ 100%{box-shadow:0 0 0 rgba(34,211,238,0)}
+}
+.name{width:60px}
+.bet{width:30px;text-align:center}
+.pair{flex:1;font-weight:bold}
+.hist span{margin-right:2px;font-weight:bold}
+
+/* ===== ROADS ===== */
+.right{
+ padding:8px;
+ background:#020617;
+}
+canvas{
+ width:100%;
+ height:120px;
+ border:1px solid #1f2937;
+ background:black;
+}
+#bead{background:white}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<!-- LOGIN -->
+<div id="loginOverlay">
+ <div class="loginBox">
+  <h2>LOGIN</h2>
+  <input id="loginUser" placeholder="User">
+  <input id="loginPass" type="password" placeholder="Password">
+  <button onclick="doLogin()">เข้าสู่ระบบ</button>
+ </div>
+</div>
+
+<div id="expireOverlay">
+ <h1>โปรแกรมหมดอายุ</h1>
+ <p>หมดอายุการใช้งาน<br>19 กุมภาพันธ์ 2569</p>
+</div>
+
+<!-- 🔹 แสดงวันหมดอายุด้านบน หลัง Login -->
+<div id="expiryBar">
+ วันหมดอายุโปรแกรม : วันที่ 19 กุมภาพันธ์ พ.ศ. 2569
+</div>
+
+<div class="top">
+ <div id="betbar" class="betbar">P 0 / B 0</div>
+ <div id="count" class="countbar">P=0 B=0 T=0 TOTAL=0</div>
+ <div class="btns">
+  <button onclick="play('P')">P</button>
+  <button onclick="play('B')">B</button>
+  <button onclick="play('T')">T</button>
+  <button onclick="undo()">UNDO</button>
+  <button onclick="clearAll()">CLEAR</button>
+ </div>
+</div>
+
+<div class="body">
+ <div class="left" id="systems"></div>
+ <div class="right">
+  <canvas id="big"></canvas>
+  <canvas id="bead"></canvas>
+ </div>
+</div>
+
+</div>
+
+<script>
+function doLogin(){
+ if(loginUser.value==="1234" && loginPass.value==="1234"){
+  document.getElementById("loginOverlay").style.display="none";
+  document.getElementById("expiryBar").style.display="block";
+ }else{
+  alert("User หรือ Password ไม่ถูกต้อง");
+ }
+}
+</script>
+
+<script>
+(function(){
+ const EXPIRE_AT = new Date(2026,1,19,0,0,0);
+ if(new Date() >= EXPIRE_AT){
+  document.getElementById("expireOverlay").style.display="flex";
+  document.querySelectorAll("button").forEach(b=>b.disabled=true);
+ }
+})();
+</script>
+
+<script>
+const SYSTEMS=[
+["DNA x",h=>h.at(-1)],
+["DNA ,",h=>h.at(-1)==="P"?"B":"P"],
+["DNA 2",h=>h.length>=2&&h.at(-1)==h.at(-2)?h.at(-1):(h.at(-1)==="P"?"B":"P")],
+["DNA /",h=>h.length%2===0?"P":"B"],
+["DNA 3",h=>h.length>=3&&new Set(h.slice(-3)).size===1?h.at(-1):(h.at(-1)==="P"?"B":"P")],
+["DNA =",h=>h.filter(x=>x==="P").length<=h.filter(x=>x==="B").length?"P":"B"],
+["DNA 5",h=>h.slice(-5).filter(x=>x==="P").length>h.slice(-5).filter(x=>x==="B").length?"P":"B"],
+["DNA C",h=>h.length>=4&&new Set(h.slice(-4)).size===1?(h.at(-1)==="P"?"B":"P"):h.at(-1)],
+["DNA T",h=>h.slice(-6).filter(x=>x==="P").length>h.slice(-6).filter(x=>x==="B").length?"P":"B"]
+];
+
+const ROWS=6,COLS=40,STEP=7;
+let history=[],h=[],playCnt=Array(9).fill(0),winCnt=Array(9).fill(0),
+mark=Array.from({length:9},()=>[]),
+big=Array.from({length:ROWS},()=>Array(COLS).fill("")),
+bead=[],bc=0,br=0,last=null;
+
+const box=document.getElementById("systems");
+SYSTEMS.forEach((s,i)=>{
+box.innerHTML+=`
+<div class="sys" id="row${i}">
+ <div class="name">${s[0]}</div>
+ <div class="bet" id="bet${i}">-</div>
+ <div class="pair" id="pair${i}">P 0 / B 0</div>
+ <div class="hist" id="hist${i}"></div>
+</div>`});
+
+function play(v){history.push(v);rebuild();}
+function replay(v){
+ if(v==="T"){h.push("T");bead.push("T");return;}
+ const preds=SYSTEMS.map(s=>s[1](h));
+ h.push(v);
+ preds.forEach((p,i)=>{
+  if(!p)return;
+  playCnt[i]++;
+  if(p===v){winCnt[i]++;mark[i].push("/")}else mark[i].push("x");
+  if(mark[i].length>14)mark[i].shift();
+ });
+ addBig(v);bead.push(v);
+}
+function rebuild(){resetState();history.forEach(v=>replay(v));draw();}
+function undo(){if(!history.length)return;history.pop();rebuild();}
+function clearAll(){history=[];resetState();draw();}
+function resetState(){
+ h=[];playCnt.fill(0);winCnt.fill(0);
+ mark=Array.from({length:9},()=>[]);
+ big=Array.from({length:ROWS},()=>Array(COLS).fill(""));
+ bead=[];bc=0;br=0;last=null;
+}
+function addBig(v){
+ if(!last){big[0][0]=v;last=v;return;}
+ if(v===last){
+  if(br+1<ROWS&&!big[br+1][bc])br++;
+  else{bc++;br=0;}
+ }else{bc++;br=0;}
+ if(bc>=COLS){
+  for(let r=0;r<ROWS;r++)big[r].shift(),big[r].push("");
+  bc=COLS-1;
+ }
+ big[br][bc]=v;last=v;
+}
+function draw(){
+ document.getElementById("count").textContent=
+ `P=${h.filter(x=>x==="P").length} B=${h.filter(x=>x==="B").length} T=${h.filter(x=>x==="T").length} TOTAL=${h.length}`;
+ let sumP=0,sumB=0,maxPct=0;
+ SYSTEMS.forEach((s,i)=>{
+  const pred=s[1](h);
+  const pct=playCnt[i]?Math.round(winCnt[i]/playCnt[i]*100):0;
+  maxPct=Math.max(maxPct,pct);
+  const opp=100-pct;
+  document.getElementById("bet"+i).textContent=pred||"-";
+  document.getElementById("pair"+i).textContent=
+   pred==="P"?`P ${pct} / B ${opp}`:`P ${opp} / B ${pct}`;
+  if(pred==="P")sumP+=pct;
+  if(pred==="B")sumB+=pct;
+  document.getElementById("hist"+i).innerHTML=
+   mark[i].map(m=>`<span style="color:${m=="/"?"#16a34a":"#dc2626"}">${m}</span>`).join("");
+  document.getElementById("row"+i).classList.toggle("radar",pct===maxPct&&maxPct>0);
+ });
+ const total=sumP+sumB||1;
+ const pPct=Math.round(sumP/total*100);
+ const bPct=100-pPct;
+ const bar=document.getElementById("betbar");
+ bar.textContent=`P ${pPct} / B ${bPct}`;
+ bar.classList.remove("radarP","radarB");
+ if(pPct>bPct)bar.classList.add("radarP");
+ else if(bPct>pPct)bar.classList.add("radarB");
+ drawBig();drawBead();
+}
+function drawBig(){
+ const c=document.getElementById("big").getContext("2d");
+ c.clearRect(0,0,c.canvas.width,c.canvas.height);
+ for(let r=0;r<ROWS;r++)for(let x=0;x<COLS;x++)
+  if(big[r][x]){
+   c.strokeStyle=big[r][x]==="P"?"#3b82f6":"#ef4444";
+   c.beginPath();c.arc(x*STEP+STEP,r*STEP+STEP,4,0,Math.PI*2);c.stroke();
+ }}
+function drawBead(){
+ const c=document.getElementById("bead").getContext("2d");
+ c.clearRect(0,0,c.canvas.width,c.canvas.height);
+ bead.forEach((v,i)=>{
+  const r=i%ROWS,x=Math.floor(i/ROWS);
+  if(x>=COLS)return;
+  c.fillStyle=v==="P"?"#3b82f6":v==="B"?"#ef4444":"#22c55e";
+  c.beginPath();c.arc(x*STEP+STEP,r*STEP+STEP,3,0,Math.PI*2);c.fill();
+ });
+}
+</script>
+
+<script>
+function resizeCanvas(){
+ document.querySelectorAll("canvas").forEach(c=>{
+  const ratio=window.devicePixelRatio||1;
+  const w=c.clientWidth;
+  const h=c.clientHeight;
+  c.width=w*ratio;
+  c.height=h*ratio;
+  const ctx=c.getContext("2d");
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+ });
+ draw();
+}
+window.addEventListener("resize",resizeCanvas);
+resizeCanvas();
+</script>
+
+</body>
+</html>
